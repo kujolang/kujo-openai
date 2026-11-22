@@ -98,7 +98,7 @@ Sources checked 2026-09-29: [OpenAI plugin authentication](https://developers.op
 
 ## Node HTTP origin
 
-`bin/kujo-openai-remote.mjs /absolute/operator/application.mjs` starts the resource server on **127.0.0.1 only**, behind an operator-controlled TLS terminator. The module is trusted executable application code and must export `{handler, publicOrigin, allowedHosts, port}`. `handler` is the configured `createRemoteHandler` callback above. `publicOrigin` is the fixed HTTPS origin, without a path; `allowedHosts` lists exact authorities accepted from the proxy (including port where present); `port` is an integer from 1024 to 65535. Example module footer:
+`bin/kujo-openai-remote.mjs /absolute/operator/application.mjs` starts the resource server on **127.0.0.1 only**, behind an operator-controlled TLS terminator. The module is trusted executable application code and must export `{handler, publicOrigin, allowedHosts}` with an optional `port`. `handler` is the configured `createRemoteHandler` callback above. `publicOrigin` is the fixed HTTPS origin, without a path; `allowedHosts` lists exact authorities accepted from the proxy (including port where present); `port` defaults to 8794 and accepts integers from 1024 to 65535. Example module footer:
 
 ```js
 export default {
@@ -114,5 +114,3 @@ Replace example authorities with the deployed values. The TLS proxy must connect
 `lib/http-server.mjs` rejects unknown/duplicate security headers and ambiguous request targets, bounds headers and request lifetime, and propagates peer disconnects to the application AbortSignal. Responses and failures do not log credentials or raw exceptions. SIGTERM/SIGINT stop admission, close idle sockets, and close remaining connections after five seconds. The provider must honor cancellation and preserve uncertain execution where required. There is no automatic restart or invocation retry.
 
 The real TCP test uses the official MCP client to initialize, discover, invoke the native canonical fixture and retrieve its receipt through the loopback listener. It also verifies metadata uses the fixed HTTPS resource despite forged forwarding headers, rejects wrong Host/duplicate authorization, and propagates socket disconnect to active application work. This adds actual HTTP transport evidence; live TLS/OAuth/ChatGPT deployment remains outstanding.
-
-The loopback origin uses port `8794` when the operator module omits `port`.
