@@ -104,8 +104,8 @@ Sources checked 2026-09-29: [OpenAI plugin authentication](https://developers.op
 export default {
   handler: handleRequest,
   publicOrigin: new URL(resource).origin,
-  allowedHosts: ['kujo.example', '127.0.0.1:8443'],
-  port: 8443
+  allowedHosts: ['kujo.example', '127.0.0.1:8794'],
+  port: 8794
 };
 ```
 
@@ -114,3 +114,5 @@ Replace example authorities with the deployed values. The TLS proxy must connect
 `lib/http-server.mjs` rejects unknown/duplicate security headers and ambiguous request targets, bounds headers and request lifetime, and propagates peer disconnects to the application AbortSignal. Responses and failures do not log credentials or raw exceptions. SIGTERM/SIGINT stop admission, close idle sockets, and close remaining connections after five seconds. The provider must honor cancellation and preserve uncertain execution where required. There is no automatic restart or invocation retry.
 
 The real TCP test uses the official MCP client to initialize, discover, invoke the native canonical fixture and retrieve its receipt through the loopback listener. It also verifies metadata uses the fixed HTTPS resource despite forged forwarding headers, rejects wrong Host/duplicate authorization, and propagates socket disconnect to active application work. This adds actual HTTP transport evidence; live TLS/OAuth/ChatGPT deployment remains outstanding.
+
+The loopback origin uses port `8794` when the operator module omits `port`.
