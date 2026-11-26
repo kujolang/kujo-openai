@@ -43,7 +43,11 @@ try {
  const archive=resolve(output,archiveName);
  try {
   const stagedArchive=join(pending,archiveName);
-  execFileSync('zip',['-X','-q',stagedArchive,'-@'],{cwd:temporary,input:files.sort().join('\n')+'\n'});
+  execFileSync('zip',['-X','-q',stagedArchive,'-@'],{
+   cwd:temporary,
+   env:{...process.env,TZ:'UTC',ZIPOPT:''},
+   input:files.sort().join('\n')+'\n',
+  });
   const digest=createHash('sha256').update(await readFile(stagedArchive)).digest('hex');
   await writeFile(join(pending,'SHA256SUMS'),`${digest}  ${archiveName}\n`);
   const lockBytes=await readFile('package-lock.json');
