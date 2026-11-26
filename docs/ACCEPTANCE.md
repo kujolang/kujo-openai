@@ -347,6 +347,11 @@ Incomplete inputs fail closed. With all three variables absent, the test uses
 the declared registry dependency as before. Provenance and digest rejection
 contracts run in the normal unit suite.
 
+For hosted acceptance, dispatch `Candidate npm artifact acceptance` with the
+Kujo release rehearsal run ID and exact source commit. Use a manual
+`release-binaries.yml` run whose artifacts are still available. The workflow
+checks the run against that commit before installing any candidate files.
+
 This opt-in is test-only. Candidate results do not establish published-package
 acceptance, public ChatGPT installation, or authorization to publish a runtime.
 The rehearsal packages retain version 1.6.0 and must never replace that existing

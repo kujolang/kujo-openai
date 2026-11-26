@@ -1,12 +1,21 @@
 name: Candidate npm artifact acceptance
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - .github/workflows/runtime-artifact-candidate.yml
+    inputs:
+      runtime_run:
+        description: Kujo release rehearsal Actions run ID
+        required: true
+        type: string
+      runtime_commit:
+        description: Exact 40-character Kujo source commit
+        required: true
+        type: string
 permissions:
   contents: read
   actions: read
+env:
+  KUJO_CANDIDATE_RUN: ${{ inputs.runtime_run }}
+  KUJO_TEST_RUNTIME_COMMIT: ${{ inputs.runtime_commit }}
 jobs:
   rehearsal:
     runs-on: ubuntu-latest
@@ -17,14 +26,15 @@ jobs:
       - name: Set up patched Node.js
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: "24.22.1"
+          node-version: "24.22.3"
       - name: Wait for the exact rehearsal to finish successfully
         shell: bash
         run: |
           set -euo pipefail
+          [[ "$KUJO_CANDIDATE_RUN" =~ ^[1-9][0-9]{0,18}$ && "$KUJO_TEST_RUNTIME_COMMIT" =~ ^[a-f0-9]{40}$ ]]
           for attempt in {1..20}; do
-            gh api repos/kujolang/kujo/actions/runs/36817611559 > rehearsal.json
-            node -e 'const r=require("./rehearsal.json"); const a=require("node:assert/strict"); a.equal(r.head_sha,"f68750b368e6ebaf4dcaf588b4984651bb4d9670"); a.equal(r.event,"workflow_dispatch");'
+            gh api "repos/kujolang/kujo/actions/runs/$KUJO_CANDIDATE_RUN" > rehearsal.json
+            node -e 'const r=require("./rehearsal.json"); const a=require("node:assert/strict"); a.equal(r.head_sha,process.env.KUJO_TEST_RUNTIME_COMMIT); a.equal(r.event,"workflow_dispatch"); a.equal(r.path,".github/workflows/release-binaries.yml");'
             status=$(node -p 'require("./rehearsal.json").status')
             if [ "$status" = completed ]; then
               node -e 'require("node:assert/strict").equal(require("./rehearsal.json").conclusion,"success")'
@@ -54,20 +64,20 @@ jobs:
     timeout-minutes: 20
     env:
       GH_TOKEN: ${{ github.token }}
-      KUJO_CANDIDATE_RUN: '36817611559'
-      KUJO_TEST_RUNTIME_COMMIT: f68750b368e6ebaf4dcaf588b4984651bb4d9670
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
-          node-version: '22.23.4'
+          node-version: '22.23.5'
           cache: npm
       - name: Verify completed immutable rehearsal and download exact npm packages
         shell: bash
         run: |
           set -euo pipefail
           gh api "repos/kujolang/kujo/actions/runs/$KUJO_CANDIDATE_RUN" > candidate-run.json
-          node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const run=JSON.parse(readFileSync("candidate-run.json")); assert.equal(run.head_sha,process.env.KUJO_TEST_RUNTIME_COMMIT); assert.equal(run.conclusion,"success"); assert.equal(run.event,"workflow_dispatch");'
+          node --input-type=module -e 'import assert from "node:assert/strict"; import {readFileSync} from "node:fs"; const run=JSON.parse(readFileSync("candidate-run.json")); assert.equal(run.head_sha,process.env.KUJO_TEST_RUNTIME_COMMIT); assert.equal(run.conclusion,"success"); assert.equal(run.event,"workflow_dispatch"); assert.equal(run.path,".github/workflows/release-binaries.yml");'
           gh run download "$KUJO_CANDIDATE_RUN" --repo kujolang/kujo --name "release-${{ matrix.artifact }}" --name release-npm-runtime --dir .local/runtime-artifacts
       - name: Select platform tarballs without executing them
         shell: bash
