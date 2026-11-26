@@ -4,15 +4,39 @@ import {rm} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {Client} from '@modelcontextprotocol/sdk/client/index.js';
 import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
-import {createIntrospectionVerifier} from '../lib/oauth.mjs';
+import {boundedJSON,createIntrospectionVerifier} from '../lib/oauth.mjs';
 import {createRemoteHandler} from '../lib/remote.mjs';
 import {createRemoteAdapter} from '../lib/remote-adapter.mjs';
 import {fixture} from './helpers.mjs';
 import {BoundaryError} from '../lib/backend.mjs';
 const issuer='https://issuer.example',resource='https://kujo.example/mcp';
-const claims=(extra={})=>({active:true,iss:issuer,aud:resource,sub:'alice',tenant_id:'one',scope:'mcp:read ability:invoke',exp:Math.floor(Date.now()/1000)+300,token_type:'Bearer',...extra});
-const identity={subject:'alice',tenant:'one',issuer,scopes:['mcp:read','ability:invoke'],expiresAt:Math.floor(Date.now()/1000)+300};
+const expiresAt=Math.floor(Date.now()/1000)+300;
+const claims=(extra={})=>({active:true,iss:issuer,aud:resource,sub:'alice',tenant_id:'one',scope:'mcp:read ability:invoke',exp:expiresAt,token_type:'Bearer',...extra});
+const identity={subject:'alice',tenant:'one',issuer,scopes:['mcp:read','ability:invoke'],expiresAt};
 const rpc=(method,params={},token='alice-token',extra={})=>new Request(resource,{method:'POST',headers:{authorization:`Bearer ${token}`,'content-type':'application/json',accept:'application/json, text/event-stream','mcp-protocol-version':'2025-11-25',...extra},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});
+test('bounded JSON assembles fragmented Unicode and releases the stream reader', async()=>{
+ const payload={label:'Résumé 日本語'};
+ const bytes=new TextEncoder().encode(JSON.stringify(payload));
+ let offset=0;
+ const response=new Response(new ReadableStream({
+  pull(controller) {
+   if(offset===bytes.length)controller.close();
+   else controller.enqueue(bytes.subarray(offset,++offset));
+  }
+ }));
+ assert.deepEqual(await boundedJSON(response,bytes.length),payload);
+ assert.equal(response.body.locked,false);
+ const invalid=new Response(Uint8Array.of(34,255,34));
+ await assert.rejects(boundedJSON(invalid));
+ assert.equal(invalid.body.locked,false);
+});
+
+test('remote resource routing accepts the equivalent explicit HTTPS port', async()=>{
+ const handler=createRemoteHandler({resource:'https://kujo.example:443/mcp',issuer,
+  verifyToken:async()=>null,createBinding:async()=>{throw new Error('not admitted');}});
+ assert.equal((await handler(rpc('tools/list'))).status,401);
+});
+
 test('OAuth introspection binds active issuer/audience/tenant/subject/scope and fails closed without credential diagnostics',async()=>{
  let data=claims(),calls=0;
  const verify=createIntrospectionVerifier({issuer,resource,introspectionEndpoint:issuer+'/introspect',clientId:'resource',clientSecret:'introspection-secret',fetch:async(url,options)=>{
