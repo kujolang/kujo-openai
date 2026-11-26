@@ -13,7 +13,7 @@ go test -race -count=1 -v ./...
 go vet ./...
 ```
 
-Without both environment variables, actual runtime/host cases explicitly skip. They must be provided for acceptance evidence. Go 1.26.10 and build-time Python are maintainer dependencies, not end-user requirements. See [native instructions](native/README.md) for archive verification and isolated extracted-binary acceptance.
+Without both environment variables, actual runtime/host cases explicitly skip. They must be provided for acceptance evidence. Go 1.26.11 and build-time Python are maintainer dependencies, not end-user requirements. See [native instructions](native/README.md) for archive verification and isolated extracted-binary acceptance.
 
 Native tests cover runtime discovery and version rejection, repository shadowing, unsafe paths, environment/argument isolation, canonical schemas/effects/approvals, continuation recovery, bounded stdio, malformed traffic, cancellation, timeouts, crash uncertainty, receipt integrity and restart. Executable acceptance runs the compiled host with an empty PATH against a separately installed real Kujo runtime and a plain selected project. Fixtures support isolated boundary tests; canonical integration cases use the actual Ability implementation.
 
@@ -111,3 +111,5 @@ and receipt jobs also passed. These five native execution platforms still do
 not constitute public ChatGPT installation, signing, or folder-grant acceptance.
 
 The 2026-10-23 PR repair pins Go 1.26.10 consistently across native builds, packaging and demo provenance. The October 21 binary audit identified GO-2026-6617, GO-2026-6613, GO-2026-6612, GO-2026-6611 and GO-2026-6603, fixed in 1.26.9. Version 1.26.10 also includes the subsequent crypto/x509 fix. Fresh native CI must pass before merge; historical test results above are unchanged.
+
+The November toolchain update uses Go 1.26.11 to address [GO-2026-6859](https://pkg.go.dev/vuln/GO-2026-6859), reported against the previous build in [audit run 45081955831](https://github.com/kujolang/kujo-openai/actions/runs/45081955831). The legacy Node profile requires patched Node 22.23.5, 24.22.3, or 26.13.1 on the supported version lines.

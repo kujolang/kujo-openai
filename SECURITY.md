@@ -35,6 +35,8 @@ Never store credentials in config JSON, model arguments, prompts, tool definitio
 
 Store receipts outside repositories in a private canonical directory. Parent directories and imported code must be controlled by the operator. Receipt read access is local process access. Disk quotas/retention are operator obligations; failure to store evidence after an effect returns uncertainty, not success. Do not use `_meta` as secret storage.
 
+The POSIX Node store syncs each receipt in a private temporary file before publishing its digest-addressed name. Parallel writers of the same receipt converge on one complete verified file. The Windows Node store uses a SQLite transaction.
+
 ## Unsupported remote execution
 
 Dispatch, Workcell and process-producing abilities are not automatically exposed remotely. [Remote design](docs/REMOTE.md) specifies the additional identity, custody, isolation, egress, approval and reconciliation requirements. No remote security guarantee is asserted by offline tests.
@@ -54,11 +56,11 @@ state. This is not protection against another process with the same user's right
 
 ## Preinstalled-runtime preflight
 
-The native diagnostic is not an MCP server or sandbox. It locates an existing binary in the official user install directory, then absolute PATH entries, or an operator-supplied absolute path. It rejects the current/selected project and symlink targets inside those directories. On macOS/Linux it checks every lexical and resolved ancestor for owner and group/world write permissions; it does not accept a writable sticky directory. Windows ACL verification is not implemented and fails closed.
+The native diagnostic locates an existing binary in the official user install directory, then absolute PATH entries, or an operator-supplied absolute path. It rejects the current/selected project and symlink targets inside those directories. On macOS/Linux it checks every lexical and resolved ancestor for owner and group/world write permissions and rejects writable sticky directories. The Windows x64 acceptance suite exercises trusted runtime discovery, ACL and reparse-point checks, and private configuration.
 
 Only fixed `--version` is executed, without a shell, from the installation directory. Environment is empty on POSIX, version stdout is capped at 4 KiB, stderr is discarded, and the probe has a three-second deadline. Reports omit executable/project paths and raw child errors. No download, scan, package manager, retry, telemetry or provider execution occurs.
 
-The local user and administrator remain trusted: this is not protection against same-user replacement between inspection and execution. POSIX ACL grants are not fully audited; require independently trusted installation directories. A malicious user-installed executable is arbitrary code: version probing is not a sandbox. Windows ACL support is an explicit native-product blocker.
+The local user and administrator remain trusted. Use installation directories with trusted ownership and permissions. POSIX ACL grants remain outside the diagnostic checks. Version probing runs the installed executable with the local operator's authority.
 
 A host-selected folder is not automatically an OS sandbox. MCP roots and model-provided paths are not authorization evidence. Before the native product can ship, demonstrate host filesystem enforcement and bind the canonical provider to the selected root across restarts. The current developer adapter's operator configuration does not establish public ChatGPT folder isolation.
 
@@ -68,11 +70,11 @@ The native executable now also accepts explicit `--serve-config` and `--project`
 
 The provider runner strips ambient PATH and environment, sends only fixed capabilities and JSON data, and preserves uncertain completion on interruption. Stdio has a 1 MiB input frame, 4 MiB output frame and 32-pending-request bound; notifications cannot be used to make untracked tool calls. The SDK handles protocol dispatch. Receipt files are atomically published only after file sync, then directory sync; `os.Root` confines file operations. Integrity and inode checks reject tampering and link replacement. Runtime discovery additionally compares filesystem identities to catch case aliases on case-insensitive volumes.
 
-The native host does not expose an approval issuer or shell tool. Resume-capable catalogs fail explicitly pending native recovery support. Windows remains blocked at the executable trust boundary; cross-compilation is not certification. The default packaged manifest is still the reference Node profile and must not be presented as this native implementation.
+The native host does not expose an approval issuer or shell tool. Resume-capable catalogs fail explicitly pending native recovery support. Native Windows x64 runs are verified separately from cross-builds for Windows ARM64. The default packaged manifest selects the reference Node profile.
 
 ## Native build security
 
-Native packages require Go 1.26.10, pinned in `native/go.mod` and CI. The
+Native packages require Go 1.26.11, pinned in `native/go.mod` and CI. The
 packager rejects other compilers and records the actual compiler in provenance.
 Go and the vulnerability checker are maintainer tools, never end-user dependencies.
 The binary audit uses pinned govulncheck against macOS, Linux and Windows binaries

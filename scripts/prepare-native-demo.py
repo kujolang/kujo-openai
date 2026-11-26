@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import platform
+import re
 import shutil
 import subprocess
 import zipfile
@@ -35,7 +36,8 @@ def main():
         raise ValueError('native archive checksum mismatch')
     with zipfile.ZipFile(archive) as z:
         meta = json.loads(z.read('provenance.json'))
-        if meta['target'] != f'{system}/{arch}' or meta['go_version'] != 'go1.26.10':
+        required_go = re.search(r'^go (\S+)$', (ROOT/'native/go.mod').read_text(encoding='utf-8'), re.M).group(1)
+        if meta['target'] != f'{system}/{arch}' or meta['go_version'] != f'go{required_go}':
             raise ValueError('unexpected native target or compiler')
         name = 'kujo-openai-native.exe' if system=='windows' else 'kujo-openai-native'
         if meta['binary'] != name:
