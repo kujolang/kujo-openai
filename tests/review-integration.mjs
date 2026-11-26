@@ -35,5 +35,9 @@ try {
  });
  const canary=join(directory,'executed');git(['config','filter.hostile.clean',`touch ${canary}`]);
  for(const tool of tools) await verify(tool,'executable Git configuration',async()=>{const result=await client.callTool({name:tool.name,arguments:{}});assert.equal(result.isError,true);const resource=await client.readResource({uri:result._meta['kujo/receiptUri']});assert.equal(JSON.parse(resource.contents[0].text).error.code,'repository_executable_configuration');checks.push({ability:tool._meta['kujo/abilityId'],case:'executable Git configuration rejected',passed:true});});
- await assert.rejects(access(canary));if(failures.length)throw new AggregateError(failures,'Canonical review contract failures');await mkdir('docs/evidence',{recursive:true});await writeFile(release?'docs/evidence/release-review.json':'docs/evidence/repository-review.json',JSON.stringify({date:new Date().toISOString(),transport:'official MCP SDK stdio client',checks},null,2)+'\n');console.log(`${checks.length} real ${release?'release':'repository'}-review MCP cases passed; canonical receipts preserved.`);
+ await assert.rejects(access(canary));
+ if(failures.length)throw new AggregateError(failures,'Canonical review contract failures');
+ await mkdir('.local/evidence',{recursive:true});
+ await writeFile(release?'.local/evidence/release-review.json':'.local/evidence/repository-review.json',JSON.stringify({date:new Date().toISOString(),transport:'official MCP SDK stdio client',checks},null,2)+'\n');
+ console.log(`${checks.length} real ${release?'release':'repository'}-review MCP cases passed; canonical receipts preserved.`);
 } finally {await client?.close();await rm(directory,{recursive:true,force:true});}

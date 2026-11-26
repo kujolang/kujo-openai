@@ -22,6 +22,6 @@ for(const [id,input,expected] of [
  const receipt=await store.read(result._meta['kujo/receiptUri']);assert.equal(receipt.ability_id,id);
  checks.push({ability:id,status:receipt.status,receipt_id:receipt.receipt_id,passed:true});
 }
-await mkdir('docs/evidence',{recursive:true});
-await writeFile('docs/evidence/mcp-core.json',JSON.stringify({date:new Date().toISOString(),source_commit:'a7ec0dd8e6bcae303ab1431b4586dfe3e91f3a5a',checks},null,2)+'\n');
+await mkdir('.local/evidence',{recursive:true});
+await writeFile('.local/evidence/mcp-core.json',JSON.stringify({date:new Date().toISOString(),source_commit:'a7ec0dd8e6bcae303ab1431b4586dfe3e91f3a5a',checks},null,2)+'\n');
 console.log('5 canonical MCP core integration cases passed; schemas and receipts preserved.');

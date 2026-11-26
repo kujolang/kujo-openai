@@ -62,7 +62,7 @@ node bin/kujo-openai.mjs serve
 
 The configuration command writes only this adapter's ignored `.local/mcp-core` directory. It verifies the MCP source revision and relevant tracked files. It does not modify the MCP checkout or install a plugin into your profile. The reference pack profiles that configured MCP checkout and validates contained generated manifests; it is not an arbitrary-repository reviewer.
 
-Set `KUJO_MCP_SOURCE` for `npm run test:integration`. That integration runs the actual canonical handlers, tests success and malicious paths, compares schemas, and records evidence.
+Set `KUJO_MCP_SOURCE` for `npm run test:integration`. That integration runs the actual canonical handlers and compares schemas. The MCP core and review integrations save current receipts under `.local/evidence/`. The release record is kept under `docs/evidence/`.
 
 ## Connect a host
 
