@@ -31,8 +31,8 @@ jobs:
         shell: pwsh
         run: |
           $archive = Join-Path $env:RUNNER_TEMP 'kujo-native.zip'
-          Invoke-WebRequest 'https://github.com/kujolang/kujo/releases/download/v1.7.0/kujo-v1.7.0-windows-x64.zip' -OutFile $archive
-          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLower() -ne 'ed0094f5add39c282bcafe82505ede0ae3059f9c1056dd44112fab47abb03cf3') { throw 'Runtime checksum mismatch' }
+          Invoke-WebRequest 'https://github.com/kujolang/kujo/releases/download/v1.11.0/kujo-v1.11.0-windows-x64.zip' -OutFile $archive
+          if ((Get-FileHash $archive -Algorithm SHA256).Hash.ToLower() -ne '01ccf07d8a21c4662134767e413f27ce4844a2fb0fdb6b4d6a1008b56da7b96a') { throw 'Runtime checksum mismatch' }
           $destination = Join-Path $env:RUNNER_TEMP 'kujo-native'
           Expand-Archive $archive -DestinationPath $destination
           $binary = @(Get-ChildItem $destination -Recurse -Filter kujo.exe)

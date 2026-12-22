@@ -20,8 +20,8 @@ jobs:
         shell: bash
         run: |
           mkdir -p .local/runtime
-          curl --fail --location --silent --show-error https://github.com/kujolang/kujo/releases/download/v1.7.0/kujo-v1.7.0-linux-x64.tar.gz -o .local/runtime/kujo.tar.gz
-          echo '526729faff88d19f985cd471ab8602a87070a539ceff7984e12352e30a229c4a  .local/runtime/kujo.tar.gz' | sha256sum --check
+          curl --fail --location --silent --show-error https://github.com/kujolang/kujo/releases/download/v1.11.0/kujo-v1.11.0-linux-x64.tar.gz -o .local/runtime/kujo.tar.gz
+          echo 'f9d517b45cfcfb97248002f9564f69300898079f5d79149c9dd31d06827dd3d4  .local/runtime/kujo.tar.gz' | sha256sum --check
           tar -xzf .local/runtime/kujo.tar.gz -C .local/runtime
           runtime_path=$(find "$PWD/.local/runtime" -type f -name kujo -perm /111 | head -1)
           test -n "$runtime_path"
@@ -111,14 +111,14 @@ jobs:
         shell: bash
         run: |
           case "$RUNNER_OS/$RUNNER_ARCH" in
-            Linux/X64) kujo_asset=linux-x64; kujo_sha=526729faff88d19f985cd471ab8602a87070a539ceff7984e12352e30a229c4a ;;
-            Linux/ARM64) kujo_asset=linux-arm64; kujo_sha=cbc063076f32d426df9ddf1fb40e078c7094d11f10fafe1d2b01bbe70bd8edfa ;;
-            macOS/X64) kujo_asset=macos-x64; kujo_sha=9ddf267ebb1fa043713410c15c60edbf1fbfe128068aac1aeb5c6c0562a88ddc ;;
-            macOS/ARM64) kujo_asset=macos-arm64; kujo_sha=81c4d5431bcaba51bd991bbe3e0747c5d8579bec16d3aef5b27d01bc8fc91c9c ;;
+            Linux/X64) kujo_asset=linux-x64; kujo_sha=f9d517b45cfcfb97248002f9564f69300898079f5d79149c9dd31d06827dd3d4 ;;
+            Linux/ARM64) kujo_asset=linux-arm64; kujo_sha=b6a2420d4d913ca0efbfd6214f61326303b0f0a90bf57c3147b9101b5ee79056 ;;
+            macOS/X64) kujo_asset=macos-x64; kujo_sha=27d86dfb753b3891a02065cded0faac7cea2afb5121bb9f97f3a6ee751f82b45 ;;
+            macOS/ARM64) kujo_asset=macos-arm64; kujo_sha=3fb279aff9bc14ab302b14ab31cfcf53c094dd0f0391b83fc916fd3a1e307bcf ;;
             *) exit 1 ;;
           esac
           kujo_archive="$RUNNER_TEMP/kujo-native.tar.gz"
-          curl --fail --location --silent --show-error "https://github.com/kujolang/kujo/releases/download/v1.7.0/kujo-v1.7.0-$kujo_asset.tar.gz" -o "$kujo_archive"
+          curl --fail --location --silent --show-error "https://github.com/kujolang/kujo/releases/download/v1.11.0/kujo-v1.11.0-$kujo_asset.tar.gz" -o "$kujo_archive"
           echo "$kujo_sha  $kujo_archive" | shasum -a 256 --check
           mkdir -p "$RUNNER_TEMP/kujo-native"
           tar -xzf "$kujo_archive" -C "$RUNNER_TEMP/kujo-native"
