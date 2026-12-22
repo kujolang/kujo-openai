@@ -187,14 +187,14 @@ func version(ctx context.Context, path string) (string, error) {
 	}
 	major, _ := strconv.Atoi(match[1])
 	minor, _ := strconv.Atoi(match[2])
-	if major != 1 || minor != 7 {
+	if major != 1 || minor != 7 && minor != 11 {
 		return strings.TrimSpace(strings.TrimPrefix(out.data.String(), "kujo ")), errors.New("runtime_version_unsupported")
 	}
 	return strings.TrimSpace(strings.TrimPrefix(out.data.String(), "kujo ")), nil
 }
 
 func check(ctx context.Context, l locator) report {
-	r := report{Schema: "kujo.openai.preflight/v1", Platform: runtime.GOOS + "/" + runtime.GOARCH, ProviderRange: ">=1.7.0 <1.8.0", InstallURL: installURL}
+	r := report{Schema: "kujo.openai.preflight/v1", Platform: runtime.GOOS + "/" + runtime.GOARCH, ProviderRange: ">=1.7.0 <1.8.0 || >=1.11.0 <1.12.0", InstallURL: installURL}
 	path, err := l.find()
 	if err == nil {
 		r.Version, err = version(ctx, path)

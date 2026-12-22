@@ -57,7 +57,7 @@
     "url": "https://github.com/kujolang/kujo-openai.git"
   },
   "dependencies": {
-    "@kujolang/kujo-runtime": "1.7.0",
+    "@kujolang/kujo-runtime": "1.11.0",
     "@modelcontextprotocol/sdk": "1.32.1",
     "ajv": "8.20.0"
   }

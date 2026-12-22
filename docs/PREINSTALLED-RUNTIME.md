@@ -16,7 +16,7 @@ Durable local evidence → MCP tool/resource result
 
 | Component | Verified behavior | Remaining boundary |
 |---|---|---|
-| Kujo runtime | Stable 1.7 provider family; actual 1.7.0 exercised | Other releases require acceptance; `mcp make` is still only a generator |
+| Kujo runtime | Stable 1.7 and 1.11 provider families; actual 1.7.0 exercised | Other releases require acceptance; `mcp make` is still only a generator |
 | Experimental native entrypoint | `kujo-openai-native --serve --project ABSOLUTE`; optional trusted `--serve-config` | Bundled canonical read-only project profile; public host installation remains unverified |
 | Default plugin entrypoint | Existing Node development profile | Must migrate packaging only after native platform/onboarding acceptance |
 | Discovery | Known user install directory, absolute PATH, or explicit operator path; project shadows rejected | Windows x64 ACL/reparse validation integrated and tested; POSIX ACL coverage remains limited |
@@ -24,7 +24,7 @@ Durable local evidence → MCP tool/resource result
 | Receipt storage | Canonical bytes and content-addressed retrieval; Unix synced atomic files, Windows transactional database | Windows x64 restart verified; unsupported storage fails closed |
 | Folder selection | Explicit launch configuration excludes project code from trusted code/state | Not an OS sandbox or proof of a provider's scope; real host grants remain unverified |
 
-The version check accepts `>=1.7.0 <1.8.0` for provider compatibility, not as a claim that every patch/platform combination was tested. Build-time Go and the pinned official Go MCP SDK are compiled into the host; they are not end-user runtime prerequisites. No Node, Git, npm or API credential is used by the verified native execution path.
+The version check accepts `>=1.7.0 <1.8.0 || >=1.11.0 <1.12.0` for provider compatibility, not as a claim that every patch/platform combination was tested. Build-time Go and the pinned official Go MCP SDK are compiled into the host; they are not end-user runtime prerequisites. No Node, Git, npm or API credential is used by the verified native execution path.
 
 ## Failure behavior
 

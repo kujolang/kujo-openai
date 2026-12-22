@@ -98,7 +98,7 @@ def build(target, output):
     status = 'unverified_runtime_platform' if target == 'windows/arm64' else 'requires_host_acceptance'
     files['README.md'] = (('''# Kujo native adapter — local preview
 
-Requires a separately installed Kujo 1.7.x runtime. Nothing in this archive
+Requires a separately installed Kujo 1.7.x or 1.11.x runtime. Nothing in this archive
 installs or downloads Kujo. No Node, npm, Git, API key or server is required.
 
 Configure a supported local MCP client to launch the included executable with:
@@ -122,7 +122,7 @@ provenance.json. Checksums detect changed bytes; they do not authenticate a publ
 ''').encode(), 0o644)
     provenance = {'schema': 'kujo.openai.native-artifact/v1', 'version': version, 'target': target,
                   'publisher_signed': False, 'notarized': False, 'submission_ready': False,
-                  'runtime_status': status, 'kujo_compatibility': '>=1.7.0 <1.8.0',
+                  'runtime_status': status, 'kujo_compatibility': '>=1.7.0 <1.8.0 || >=1.11.0 <1.12.0',
                   'go_version': run(['go', 'env', 'GOVERSION'], env), 'cgo_enabled': False,
                   'binary': binary.name, 'binary_sha256': sha(files[binary.name][0]),
                   'dependencies': dependencies, 'sources': sources,

@@ -44,9 +44,9 @@ func TestMissing(t *testing.T) {
 }
 func TestKnownPathWithoutPATH(t *testing.T) {
 	_, l := fixture(t)
-	binary(t, filepath.Join(l.home, ".local/bin/kujo"), "echo 'kujo 1.7.0'")
+	binary(t, filepath.Join(l.home, ".local/bin/kujo"), "echo 'kujo 1.11.0'")
 	r := check(context.Background(), l)
-	if r.Version != "1.7.0" || r.Status != "provider_runtime_ready" || r.NativeMCP {
+	if r.Version != "1.11.0" || r.Status != "provider_runtime_ready" || r.NativeMCP {
 		t.Fatal(r)
 	}
 }
@@ -144,7 +144,7 @@ func TestRelativePATHIgnored(t *testing.T) {
 	}
 }
 func TestVersionRejection(t *testing.T) {
-	for _, v := range []string{"1.6.9", "1.8.0", "2.0.0", "1.7.0-beta", "banana"} {
+	for _, v := range []string{"1.11.0-beta", "1.12.0", "1.6.9", "1.8.0", "2.0.0", "1.7.0-beta", "banana"} {
 		t.Run(v, func(t *testing.T) {
 			_, l := fixture(t)
 			binary(t, filepath.Join(l.home, ".local/bin/kujo"), "echo 'kujo "+v+"'")
