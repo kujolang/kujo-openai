@@ -19,7 +19,7 @@ def write_json(path, value):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--kujo', type=Path, required=True, help='Absolute path to an already installed Kujo 1.7 runtime')
+    parser.add_argument('--kujo', type=Path, required=True, help='Absolute path to an already installed Kujo 1.7.x or 1.11.x runtime')
     parser.add_argument('--output', type=Path, required=True, help='New local workspace directory; must not exist')
     args = parser.parse_args()
     if not args.kujo.is_absolute() or not args.kujo.is_file():
@@ -62,14 +62,22 @@ def main():
     for item in ['INSTALL.md','PRIVACY.md','LICENSE']:
         shutil.copy2(ROOT/item,plugin/item)
     interface = {'displayName':'Kujo Native Demo','shortDescription':'Local project profiling and receipts',
-                 'longDescription':'Private native demo. Requires separately installed Kujo 1.7. Profiles the configured sample project and returns canonical evidence. Not public-directory approval or host filesystem isolation.',
+                 'longDescription':'Private native demo. Requires separately installed Kujo 1.7.x or 1.11.x. Profiles the configured sample project and returns canonical evidence. Not public-directory approval or host filesystem isolation.',
                  'logo':'./assets/kujo-icon.png','composerIcon':'./assets/kujo-icon.png',
                  'defaultPrompt':['Inspect the sample project with Kujo.','Show the evidence behind that Kujo result.']}
     manifest = {'name':'kujo-native-demo','version':'0.1.0','description':'Private native Kujo demo; preinstalled runtime required.',
                 'skills':'./skills/','mcpServers':'./.mcp.json','interface':interface}
+    listing = json.loads((ROOT/'plugin.json').read_text(encoding='utf-8'))
+    manifest['author'] = listing['author']
     write_json(plugin/'.codex-plugin/plugin.json',manifest)
+    portable = {key: manifest[key] for key in ('name', 'version', 'description', 'author')}
+    portable['$schema'] = listing['$schema']
+    portable['extensions'] = {'com.openai': {'interface': interface}}
+    write_json(plugin/'plugin.json',portable)
     command = {'command':'${PLUGIN_ROOT}/bin/'+name,'args':['--serve','--project',str(project),'--kujo',str(args.kujo)]}
     write_json(plugin/'.mcp.json',{'mcpServers':{'kujo':command}})
+    write_json(plugin/'mcp.json',{'$schema':'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+                                  'mcpServers':{'kujo':{'type':'stdio', **command}}})
     write_json(output/'.agents/plugins/marketplace.json',{'name':'kujo-native-demo-local','interface':{'displayName':'Kujo Native Demo'},'plugins':[{'name':'kujo-native-demo','source':{'source':'local','path':'./plugins/kujo-native-demo'},'policy':{'installation':'AVAILABLE','authentication':'ON_INSTALL'},'category':'Developer Tools'}]})
     write_json(output/'demo-provenance.json',{'archive_sha256':digest,'native':meta,'public_submission':False})
     (output/'README.md').write_text('''# Kujo private native demo

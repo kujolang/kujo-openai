@@ -4,11 +4,13 @@
 
 The user preinstalls Kujo. A plugin on a supported local-capable client would invoke a native Kujo Ability MCP server over stdio. The plugin would download no runtime and require no Node, npm, Git, GitHub account, API key, developer mode, tunnel or user hosting.
 
-**Implementation caveat:** this is the requested architecture, not today's working package. Kujo 1.7.0 has `mcp make` only; the current stdio adapter uses Node and review setup uses Git. An experimental compiled native adapter now runs the real `kujo run` provider contract without Node/Git and with durable receipts. The native bundle now profiles plain projects without Git and has Windows x64 execution evidence. Final plugin distribution, host folder confinement and live-host onboarding remain prerequisites; OpenAI approval alone does not verify them.
+**Implementation caveat:** this is the requested architecture, not today's working package. The legacy stdio adapter uses Node and review setup uses Git. An experimental compiled native adapter now runs the real `kujo run` provider contract without Node/Git and with durable receipts. The native bundle now profiles plain projects without Git and has Windows x64 execution evidence. Final plugin distribution, host folder confinement and live-host onboarding remain prerequisites; OpenAI approval alone does not verify them.
 
 ## Requested capability
 
-Can a public Plugin Directory package for supported ChatGPT Desktop/local clients launch a user-preinstalled native stdio MCP executable, without provisioning it? If so, which client/platform versions, executable path configuration, selected-folder permission mechanism, signing and review evidence are required? What happens when the executable is absent or incompatible, and can a native diagnostic be packaged with it?
+The [desktop-only submission guide](https://developers.openai.com/plugins/deploy/desktop-only) limits local MCP submissions to approved partners. The publisher should verify identity and share the organization ID privately with its OpenAI representative to request allowlisting.
+
+Please confirm our organization’s eligibility and enable local MCP submissions for our verified publisher organization. Can a public Plugin Directory package for supported ChatGPT Desktop/local clients launch a user-preinstalled native stdio MCP executable, without provisioning it? If so, which client/platform versions, executable path configuration, selected-folder permission mechanism, signing and review evidence are required? What happens when the executable is absent or incompatible, and can a native diagnostic be packaged with it?
 
 ## Security model to verify
 

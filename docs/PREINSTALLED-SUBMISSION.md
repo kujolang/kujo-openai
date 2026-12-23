@@ -19,7 +19,7 @@
 | Five positive / three negative review cases | BLOCKED — acceptance | Rerun against final native-only package; legacy cases do not qualify |
 | Reviewer walkthrough / host visuals | BLOCKED — acceptance | Record actual final flow; no fabricated recording or screenshots |
 | Publisher verification / policies / rights | BLOCKED — publisher | Confirm in portal; no submission or acceptance performed |
-| Public local MCP distribution | BLOCKED BY OPENAI | Exact question prepared in OPENAI_LOCAL_MCP_APPROVAL.md, not sent |
+| Public local MCP distribution | PENDING PARTNER ELIGIBILITY | Confirm publisher verification and organization allowlisting per [desktop-only submission](https://developers.openai.com/plugins/deploy/desktop-only). See OPENAI_LOCAL_MCP_APPROVAL.md. |
 | Remote HTTPS/OAuth deployment | NOT APPLICABLE to chosen architecture | No hosted substitute; local exception still required |
 | Automatic installation/hooks | NOT APPLICABLE | Not implemented or required |
 | Release publication | NOT APPLICABLE now | Explicitly prohibited by task |

@@ -1,6 +1,6 @@
 # Experimental native Ability host
 
-This implementation uses a **preinstalled Kujo 1.7 runtime**. Go is needed to build it, not to run the resulting executable. The host never downloads Kujo, invokes npm/Git, or installs packages. Tool contracts and handlers remain in the canonical Kujo provider; the Go layer uses the official MCP SDK for transport.
+This implementation uses a **preinstalled Kujo 1.7.x or 1.11.x runtime**. Go is needed to build it, not to run the resulting executable. The host never downloads Kujo, invokes npm/Git, or installs packages. Tool contracts and handlers remain in the canonical Kujo provider; the Go layer uses the official MCP SDK for transport.
 
 It is not yet the default plugin package or the finished onboarding experience. Windows x64 discovery, private state, native MCP execution and child-process cancellation have acceptance evidence; Windows ARM64 execution remains unverified; continuation-capable providers use private durable references and canonical resume. Public local-MCP distribution is unconfirmed. No installer, hosted fallback or new `kujo mcp` subcommand is introduced.
 
@@ -45,7 +45,7 @@ Without `--serve` or `--serve-config`, the executable checks runtime discovery/v
 
 ## Verify
 
-Build the executable first. Set `KUJO_NATIVE_TEST_BIN` to a real installed Kujo 1.7 binary and `KUJO_NATIVE_HOST_BIN` to the built host, then run:
+Build the executable first. Set `KUJO_NATIVE_TEST_BIN` to a real installed Kujo 1.7.x or 1.11.x binary and `KUJO_NATIVE_HOST_BIN` to the built host, then run:
 
 ```sh
 go test -race -count=1 -v ./...
